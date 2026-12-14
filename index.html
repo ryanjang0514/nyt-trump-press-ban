@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trump Says He Has Banned CNN, MS NOW and Politico From White House — editable</title>
+<meta name="claude:search" content="A student visual redesign study of a news article about President Trump announcing a White House ban on three news outlets. Long-read layout on white with a scroll-scrubbed opening video and serif headline. Has an edit mode for changing the text in place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link data-own="" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,700;1,8..60,800&amp;display=swap" rel="stylesheet">
+<style data-own="">
+/*
+VOICE: NYT 기사 페이지 그대로 — 조용하고 정돈된 신문 지면
+IDEA: 신문 기사 한 편, 리디자인 전의 "원본 상태"
+PICTURE: 풀블리드 히어로 사진 슬롯 + 본문 사이 사진/지도 슬롯
+COLOUR and TYPE: 흰 바탕, 거의 검정 잉크, 회색 캡션 / 세리프 헤드라인·본문 + 프랭클린 계열 산세리프 라벨
+LAYOUT: 600px 본문 칼럼 중앙, 사진은 inline / wide / full 세 단계
+*/
+
+/* ---------- 디자인 토큰 : 나중에 내 시스템으로 갈아끼울 곳 ---------- */
+:root{
+  color-scheme:light;
+  --bg:#fff;
+  --ink:#121212;
+  --muted:rgba(0,0,0,.6);
+  --rule:rgba(0,0,0,.15);
+  --slot:#f2f2f2;
+  --slot-ink:rgba(0,0,0,.45);
+  --accent:#121212;
+  --green:#5f9c00;   /* 흰 바탕에서 읽히는 엔비디아 그린 (글자·선) */
+
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+
+  --col:600px;     /* 본문 칼럼 폭 */
+  --wide:1000px;   /* wide 사진 폭 */
+}
+/* 라이트/다크 테마와 상관없이 항상 화이트 */
+:root[data-theme]{color-scheme:light}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- 상단 바 ---------- */
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule)}
+.topbar-in{max-width:1240px;margin:auto;height:48px;padding:0 max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:16px;font:600 13px/1 var(--sans)}
+.topbar .section{font-weight:700}
+.topbar .src{color:var(--muted);font-weight:500;white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--ink)}
+
+/* ---------- 스크롤 스크럽 영상 ---------- */
+/* height가 길수록 영상이 천천히 재생됨 (500vh = 화면 5개 분량 스크롤) */
+.scrub{position:relative;height:500vh;background:#000;margin-bottom:40px}
+.scrub.mid{margin-top:40px}
+.scrub-stage{position:sticky;top:48px;height:calc(100svh - 48px);overflow:hidden;display:grid;place-items:center}
+.scrub-video{width:100%;height:100%;object-fit:cover;background:#000}
+.scrub-hint{position:absolute;bottom:24px;left:50%;translate:-50% 0;margin:0;color:var(--ink);opacity:.6;font:500 12px/1 var(--sans);transition:opacity .4s}
+.scrub-hint::after{content:"";display:block;width:1px;height:28px;margin:8px auto 0;background:currentColor}
+.scrub-hint.gone{opacity:0}
+@media(max-aspect-ratio:1/1){.scrub-video{object-fit:contain}.opening-right .scrub-video{object-fit:cover}}
+
+/* 오프닝 : 상단 바 없이 화면 전체 사용 → 영상 속 단어가 화면 정중앙 */
+.scrub.opening{margin-bottom:0;background:var(--bg)}
+.opening .scrub-stage{top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);place-items:stretch}
+.opening-left{position:relative;display:grid;place-items:center;padding:72px clamp(20px,3vw,48px)}
+.opening-left .article-header.centered{margin:0;padding:0;max-width:none}
+.opening-left .article-header .headline{font-size:clamp(30px,3.7vw,58px)}
+.opening-left .article-header .dek{font-size:clamp(16px,1.6vw,23px);margin:0}
+.opening-right{position:relative;overflow:hidden}
+.opening-right .scrub-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* FACT→FAKE 포스터 : 여백 없이 꽉 채움 — 데스크톱은 오른쪽 칸 폭을 영상 비율(1080:1144)에 맞추고, 모바일은 위쪽 전체 폭 + 아래 흰 바탕에 제목 */
+.opening .scrub-stage{grid-template-columns:minmax(0,1fr) min(calc(100svh * 1080 / 1144),62vw)}
+.opening-right .scrub-video{object-fit:cover;object-position:center top;background:transparent}
+@media(max-aspect-ratio:1/1){
+  .scrub.opening .scrub-stage{background:linear-gradient(#ff1900 0 88px,var(--bg) 88px)}   /* 맨 위 빨간 띠 (포스터와 같은 빨강) — 로고 자리 */
+  .scrub.opening .opening-right{top:88px;bottom:auto;aspect-ratio:1080/1144;background:none}   /* 포스터는 로고 띠 바로 아래 : 글자가 로고를 가리지 않게 */
+  .scrub.opening .opening-left{color:var(--ink);background:none;justify-content:center;padding-top:calc(88px + 100vw * 1144 / 1080);padding-bottom:16px}   /* 포스터 아래 남는 공간 가운데에 제목 */
+  .scrub.opening .masthead{color:#fff}                       /* 빨간 면 위 : 흰 로고 */
+  .scrub.opening .masthead img{filter:none}
+  .scrub.opening .study-note{color:rgba(255,255,255,.85)!important}
+}
+.mobile-dek{display:none}
+/* 세로 화면(모바일) : 영상 전체화면, 로고는 위 가운데, 제목은 영상 위 아래쪽, 부제는 영상 밑 */
+@media(max-aspect-ratio:1/1){
+  .opening .scrub-stage{display:block}
+  .opening-right{position:absolute;inset:0}
+  .opening-left{color:#fff;position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 44px;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0) 45%)}
+  .opening-left .article-header .headline{font-size:clamp(30px,8.4vw,44px);margin:0}
+  .opening-left .kicker{margin-bottom:12px}
+  .opening-left .dek,.opening .scrub-hint{display:none}
+  .mobile-dek{display:block;text-align:center;padding:28px 20px 16px;max-width:var(--col);margin:auto}
+  .mobile-dek .dek{margin:0;color:var(--ink);opacity:.85;font-size:18px}
+}
+
+/* 오프닝 상단 가운데 로고 */
+.masthead{position:absolute;top:22px;left:50%;translate:-50% 0;color:var(--ink);transition:opacity .4s;pointer-events:none}
+.masthead-text{font:700 17px/1 var(--serif);white-space:nowrap}
+.masthead img{display:block;height:24px;width:auto;margin:auto;filter:invert(1)}  /* 흰 로고 → 검정 */
+@media(max-aspect-ratio:1/1){.masthead{color:#fff}.masthead img{filter:none}.study-note{color:rgba(255,255,255,.7)!important}}
+.masthead.gone{opacity:0}
+.study-note{margin:8px 0 0;font:500 10px/1.3 var(--sans);color:var(--muted);text-align:center;white-space:nowrap;pointer-events:auto}
+@media(max-width:520px){.study-note{white-space:normal;width:72vw}}
+
+/* ---------- 기사 헤더 ---------- */
+.article-header{max-width:var(--col);margin:clamp(32px,6vw,64px) auto 28px;padding:0 20px}
+.article-header.centered{text-align:center;max-width:860px}
+.kicker{font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 18px}
+.centered .dek{color:var(--ink);opacity:.85}
+.article-body .meta{border-top:0;padding-top:0;margin:56px 0 32px}
+.series{text-align:center;padding-bottom:22px;margin-bottom:32px;border-bottom:1px solid var(--rule)}
+.series-label{font:700 13px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+.series-name{font:800 28px/1.1 var(--serif);margin:0}
+.headline{font:italic 700 clamp(34px,6vw,52px)/1.08 var(--serif);margin:0 0 18px;text-wrap:balance;letter-spacing:-.015em}
+.dek{font:400 clamp(19px,2.4vw,23px)/1.4 var(--serif);color:var(--muted);margin:0 0 24px;text-wrap:pretty}
+.meta{font:15px/1.45 var(--sans);border-top:1px solid var(--rule);padding-top:20px}
+.meta p{margin:0}
+.byline{font-weight:700}
+.byline .name{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.bio{color:var(--muted)}
+.dateline{display:block;margin-top:14px;color:var(--muted)}
+
+/* ---------- 사진 ---------- */
+figure{margin:36px auto;padding:0 20px}
+figure.inline{max-width:var(--col)}
+figure.wide{max-width:var(--wide)}
+figure.full{max-width:none;padding:0}
+figure.full figcaption{max-width:var(--wide);margin-inline:auto;padding:0 20px}
+figure.hero{margin-top:0}
+figure img,figure video{display:block;width:100%;height:auto}
+
+/* 이미지 없을 때 보이는 자리 */
+.slot{display:grid;place-items:center;background:var(--slot);color:var(--slot-ink);font:500 13px/1.4 var(--sans);text-align:center;padding:16px}
+.slot.r32{aspect-ratio:3/2}
+.slot.r169{aspect-ratio:16/9}
+.slot.r219{aspect-ratio:21/9}
+.slot.r45{aspect-ratio:4/5}
+
+figcaption{font:13px/1.45 var(--sans);color:var(--muted);margin-top:8px}
+.credit{font-size:11px;letter-spacing:.02em;margin-left:4px;white-space:nowrap}
+/* 사진 캡션 : NYT처럼 세리프 캡션 + 작은 산세리프 크레딧 */
+figure.photo{margin:44px auto}
+.article-body figure.inline.photo{padding:0;max-width:none;margin:40px 0}  /* 본문 칼럼과 같은 너비 */
+figure.photo img{display:block;width:100%;height:auto}
+figure.photo figcaption{font:15px/1.45 var(--serif);color:var(--muted);margin-top:10px}
+figure.photo .credit{font:12px/1.45 var(--sans);margin-left:6px;white-space:normal}
+
+/* ---------- 본문 ---------- */
+.article-body{max-width:var(--col);margin:0 auto;padding:0 20px}
+.article-body p{margin:0 0 1.15em;text-wrap:pretty}
+.article-body h2{font:700 24px/1.25 var(--serif);margin:48px 0 14px;text-wrap:balance}
+.article-body h2{font-size:clamp(26px,3.4vw,32px);margin-top:56px}
+.article-body .q{font-weight:700;margin-top:1.8em}
+.article-body .link{text-decoration:underline;text-decoration-color:rgba(0,0,0,.4);text-underline-offset:3px}
+.article-body a.link{color:inherit;cursor:pointer}
+.article-body a.link:hover{text-decoration-color:currentColor}
+.article-body .gap{margin-top:3.2em} /* 원문에서 덩어리가 나뉘는 자리 */
+.article-body .related{margin-top:2em}
+/* 본문 옆 여백 영상 */
+.article-body{position:relative}
+figure.aside{margin:28px auto;padding:0;max-width:432px}
+@media(min-width:1240px){
+  /* 최대 360px, 화면 여백이 모자라면 여백에 맞춰 줄어듦 */
+  figure.aside{position:absolute;left:calc(100% + 32px);width:min(360px,calc((100vw - 600px) / 2 - 40px));margin:0;margin-top:4px}
+  figure.aside.left{left:auto;right:calc(100% + 32px)}  /* 왼쪽 여백 */
+}
+figure.aside video{display:block;width:100%;height:auto;filter:invert(1) hue-rotate(180deg)}  /* 검정 바탕 선화 → 흰 바탕, 색은 그대로 */
+
+/* 손으로 그린 동그라미 + 화살표 (script.js가 그림) : Alice Huang 일러스트와 같은 빨강, 같은 선 두께 */
+.annot{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.mark-target{white-space:nowrap}
+.annot path.green{stroke:var(--green)}
+.annot path.blue{stroke:#3a6cff}
+/* 문단 밑에 들어가는 일러스트 */
+figure.under{margin:8px auto 28px;padding:0;max-width:420px}
+figure.under video{display:block;width:100%;height:auto;filter:invert(1) hue-rotate(180deg)}
+.annot path{fill:none;stroke:#f01a23;stroke-linecap:round;stroke-linejoin:round}
+
+/* 고정 스크럽 : 문단 블록이 화면에 멈춘 채 --len 만큼 스크롤하는 동안 영상 재생 */
+.scrub.pin{height:auto;margin-bottom:0;background:transparent}
+.scrub.pin::after{content:"";display:block;height:var(--len,200vh)} /* 멈춰있는 동안의 스크롤 공간 */
+.pin .scrub-stage{height:auto;overflow:visible;display:block;top:96px}
+/* 좁은 화면 : 문단 블록이 화면보다 길어서, 일러스트가 화면 가운데 오는 위치에서 고정 (top 값은 script.js가 계산) */
+@media(max-width:1239px){
+  .pin .scrub-stage{top:var(--pin-top,0px)}
+  .pin figure.aside{max-width:312px}
+  /* 일러스트를 Alice Huang 문단(3번째) 바로 아래로 */
+  .pin .article-body{display:flex;flex-direction:column}
+  .pin .article-body figure.aside{order:1;margin:12px auto 32px;width:100%}
+  .pin .article-body p:nth-of-type(n+4){order:2}
+  .pin.trio .article-body figure{order:3}  /* 세 일러스트는 문단들 아래 한 줄로 */
+}
+.article-body .paste{color:var(--slot-ink);font-family:var(--sans);font-size:15px;background:var(--slot);padding:10px 14px;border-radius:2px}
+
+/* ---------- 칩 이동 경로 (script.js가 SVG를 그림) ---------- */
+.route{position:relative;margin:56px 0 40px;background:var(--bg)}
+.route-stage{position:sticky;top:48px;height:calc(100svh - 48px);overflow:hidden}
+.route-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.route-title{position:absolute;top:clamp(20px,4vh,44px);left:max(4vw,20px);pointer-events:none}
+.route-title .kicker{margin:0 0 10px;color:var(--muted)}
+.route-head{margin:0;font:italic 700 clamp(24px,2.6vw,38px)/1.1 var(--serif);letter-spacing:-.01em}
+.route-step{position:absolute;left:max(4vw,20px);bottom:clamp(40px,7vh,72px);margin:0;max-width:30em;font:clamp(16px,1.3vw,19px)/1.45 var(--serif);transition:opacity .35s}
+.route-step.out{opacity:0}
+.route-src{position:absolute;left:max(4vw,20px);bottom:16px;margin:0;font:11px/1.3 var(--sans);color:var(--muted)}
+.route-svg text{fill:var(--ink)}
+.route-svg .nm{font:italic 700 var(--nm,26px) var(--serif)}
+.route-svg .sb{font:500 var(--sb,13px) var(--sans);fill:var(--muted)}
+.route-svg .tg{font:700 calc(var(--sb,13px) - 2px) var(--sans);letter-spacing:.06em;text-transform:uppercase;fill:#f01a23}
+.route-svg .ct{font:700 var(--ct,40px) var(--serif);font-variant-numeric:tabular-nums}
+.route-svg .who{font:600 var(--sb,13px) var(--sans)}
+.route-svg .rel{font:italic 400 calc(var(--sb,13px) + 2px) var(--serif);fill:var(--muted)}
+.route-svg .lbl{opacity:0;transition:opacity .5s ease,translate .5s ease;translate:0 6px}
+.route-svg .lbl.on{opacity:1;translate:0 0}
+.route-svg .chip{filter:drop-shadow(0 0 5px rgba(118,185,0,.55)) drop-shadow(0 0 14px rgba(118,185,0,.3))}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-aspect-ratio:1/1){
+  .route-step{right:20px;max-width:none}
+}
+
+/* ---------- 기사 끝 ---------- */
+.end{max-width:var(--col);margin:48px auto 0;padding:24px 20px 72px;border-top:1px solid var(--rule);font:14px/1.5 var(--sans);color:var(--muted)}
+.end p{margin:0 0 8px}
+.end strong{color:var(--ink)}
+.end .study{margin-top:20px}
+.article-body .contrib{font:15px/1.5 var(--sans);color:var(--muted);margin-top:2em}
+
+@media(max-width:600px){
+  body{font-size:16px}
+  .dek{font-size:18px}
+  .topbar .src{display:none}
+  figure.wide{padding:0}
+  figure.wide figcaption{padding:0 20px}
+}
+@media(prefers-reduced-motion:reduce){.progress{transition:none}}
+
+/* ---------- 고정 스크롤 영상 (프레스 패스) : 화면 가운데 고정 → 재생 → 끝나면 풀림 ---------- */
+.pin-vid{
+  --v:min(92vw,calc(100svh - 120px),760px);            /* 원래 정사각 프레임 크기 (기준) */
+  --w:calc(var(--v) * .781);                            /* 흰 여백을 크롭한 영상의 실제 크기 */
+  --empty:calc((100svh - 48px - var(--w)) / 2);         /* 고정 화면에서 영상 위/아래 빈 공간 */
+  --gap-t:calc(((100svh - 48px - var(--v)) / 2 + .13 * var(--v) + 44px) / 2);  /* 원하는 위 간격 (처음의 절반) */
+  --gap-b:calc(((100svh - 48px - var(--v)) / 2 + .12 * var(--v) + 48px) / 2);  /* 원하는 아래 간격 */
+  position:relative;
+  margin:calc(var(--gap-t) - var(--empty) - 36px) 0 calc(var(--gap-b) - var(--empty) - 16px);
+}
+.pin-vid-stage{position:sticky;top:48px;height:calc(100svh - 48px);display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.pin-vid video{display:block;width:var(--w);height:auto;mix-blend-mode:multiply}  /* 흰 바탕이 페이지와 이어지게 */
+
+/* ---------- 매체 로고 배경 영상 : 문단 뒤에서 반복 재생 ---------- */
+.logo-bg-wrap{position:relative}
+/* 모든 화면 : 첫 문단 바로 아래 (위아래 흰 여백은 잘라냄) */
+.logo-bg{display:block;width:100%;aspect-ratio:5/4;height:auto;object-fit:cover;margin:-4px 0 20px;mix-blend-mode:multiply;pointer-events:none}
+
+/* PRESS → PURGE 가로 띠 (3:1) : 같은 고정 방식, 크기와 위아래 간격만 다름 */
+.pin-vid.strip{
+  --w:min(92vw,860px);
+  --empty:calc((100svh - 48px - var(--w) / 3) / 2);
+  margin:calc(56px - var(--empty) - 18px) 0 calc(56px - var(--empty));
+}
+
+/* ---------- 스크롤 스트립 영상 (PRESS → PURGE) : 문단 사이, 본문 폭보다 조금 넓게 ---------- */
+.scroll-strip{margin:12px 0 32px;padding:0}
+.scroll-strip video{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+@media(min-width:760px){.scroll-strip{margin-inline:-60px}}
+
+/* ---------- 텍스트 hover : FACT → FAKE 글자 뒤섞기 (script.js) ---------- */
+/* 원래 글자는 자리(폭)만 지키고 투명, 그 위에 빨간 윤곽선 글자가 바뀌며 3D로 도는 것처럼 납작해졌다 펴짐 */
+.ch.s{position:relative;-webkit-text-fill-color:transparent}   /* 원래 글자는 자리만 지킴 */
+.ch.s::after{content:attr(data-s);position:absolute;left:50%;top:0;translate:-50% 0;-webkit-text-fill-color:currentColor;transform-origin:50% 62%}   /* 바뀐 글자는 원래 글자와 같은 검정 채움 */
+.ch.s.f::after{animation:ch-flip 110ms ease-out}
+@keyframes ch-flip{0%{transform:scaleY(.15) skewX(-8deg)}60%{transform:scaleY(1.08)}100%{transform:scaleY(1)}}
+
+/* ---------- 편집 모드 (script.js) ---------- */
+.edit-ui{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;font:600 12px/1 var(--sans)}
+.edit-ui button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.88);color:var(--ink);font:inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.edit-ui button:hover{border-color:var(--ink)}
+.edit-ui button.primary{background:#9be22d;border-color:#9be22d;color:#000}
+.edit-ui button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.edit-ui button:disabled{opacity:.5;cursor:wait}
+.edit-status{color:var(--muted);font-weight:500;padding:0 6px;text-shadow:0 0 6px #fff}
+.edit-status:empty{display:none}
+body.editing [data-eid],body.editing .route-step{outline:1px dashed rgba(0,0,0,.3);outline-offset:4px;cursor:text;border-radius:2px}
+body.editing [data-eid]:hover,body.editing .route-step:hover{outline-color:var(--green)}
+body.editing [data-eid]:focus,body.editing .route-step:focus{outline:1px solid var(--green);background:rgba(118,185,0,.07)}
+body.editing .masthead,body.editing .route-title{pointer-events:auto}
+body.editing .route-svg text[data-k]{cursor:text}
+body.editing .route-svg text[data-k]:hover{fill:var(--green)!important}
+body.editing .route-svg .lbl{opacity:1;translate:0 0}
+.edit-pop{position:fixed;z-index:70;width:280px;margin:0}
+.edit-pop input{width:100%;height:40px;padding:0 12px;border:1px solid var(--green);border-radius:4px;background:#fff;color:var(--ink);font:16px var(--sans);outline:none}
+@media(max-width:600px){.edit-ui{right:10px;bottom:10px;left:10px;justify-content:flex-end;flex-wrap:wrap}.edit-status{flex-basis:100%;text-align:right}}
+
+</style>
+</head>
+<body>
+
+<!-- 오프닝 : 왼쪽 로고+제목 / 오른쪽 스크롤 스크럽 영상 (영상은 이전 기사 것 — 새 영상으로 교체 예정) -->
+<section class="scrub opening" style="height:500vh" aria-label="Opening">
+  <div class="scrub-stage">
+    <div class="opening-left">
+      <div class="masthead"><img src="images/nyt-logo.png" alt="The New York Times"><p class="study-note"><br></p></div>
+      <header class="article-header centered">
+        <p class="kicker">Politics</p>
+        <h1 class="headline">Trump Says He Has Banned CNN, MS NOW and Politico From White House</h1>
+        <p class="dek">The president cited reporting from the outlets that he deemed “fake news.” It was unclear how such a ban would be enforced or defended in court.</p>
+      </header>
+      <p class="scrub-hint">Scroll</p>
+    </div>
+    <div class="opening-right">
+      <video class="scrub-video" src="images/fact-fake.mp4" muted="" playsinline="" preload="auto"></video>
+    </div>
+  </div>
+</section>
+
+<!-- 모바일 전용 : 오프닝 영상 아래 부제 -->
+<div class="mobile-dek"><p class="dek">The president cited reporting from the outlets that he deemed “fake news.” It was unclear how such a ban would be enforced or defended in court.</p></div>
+
+<!-- 상단 바 -->
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="section">Politics</span>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<article>
+
+  <div class="article-body">
+    <div class="meta">
+      <p class="byline">By <span class="name">Michael M. Grynbaum</span> and <span class="name">Benjamin Mullin</span></p>
+      <time class="dateline" datetime="2026-09-18">Sept. 18, 2026</time>
+    </div>
+
+    <!-- 매체 로고 (POLITICO · CNN · MS NOW) : 첫 문단 옆(데스크톱, 왼쪽 여백) / 밑(모바일), 자동 반복 재생 -->
+    <div class="logo-bg-wrap">
+      <p>President Trump on Friday opened a new front in his <span class="link">ever-expanding battles</span> with the news media, abruptly announcing a ban on CNN, MS NOW and Politico from the White House, even as it remained unclear how his prohibition would be enforced.</p>
+      <video class="logo-bg" src="images/outlet-logos.mp4" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+    </div>
+    <p>“There’s something wrong with a country that can allow people to write purposely negative stories,” Mr. Trump told reporters in the Oval Office, shortly after he announced his ban, “effective immediately,” in <span class="link">a post</span> on Truth Social.</p>
+    <p>“Now, if they want to write them, that’s fine, but I don’t have to let them into my — into the people’s house,” the president added.</p>
+    <p>What Mr. Trump’s ban would mean in practice was not clear. The president’s remarks were vague — “I don’t want them in my office; I don’t want them here,” he said — and his aides did not immediately provide clarity. Journalists from those news outlets were working as usual on the White House grounds on Friday, and there were no signs of an imminent eviction.</p>
+    <p>Mr. Trump’s announcement was met with instant condemnation from many First Amendment groups, which called it unconstitutional. CNN and Politico both suggested they could mount challenges in court.</p>
+  </div>
+
+  <!-- PRESS → PURGE (손상된 Times 글자) : 화면 가운데에 고정된 채 스크롤로 재생, 끝나면 고정 풀림 (script.js의 고정 스크롤 영상). 높이 = 스크롤 길이 -->
+  <section class="pin-vid strip" style="height:220vh" aria-label="Illustration: the word PRESS glitches into PURGE">
+    <div class="pin-vid-stage">
+      <video src="images/press-purge.mp4" muted playsinline preload="auto"></video>
+    </div>
+  </section>
+
+  <div class="article-body">
+    <p>The White House Correspondents’ Association said in a statement that constitutional protections for the press do “not depend on whether the president likes a news organization’s coverage, agrees with its reporting, or approves of the questions its journalists ask.”</p>
+    <p>Presidents back to George Washington have complained about their press coverage, but Mr. Trump has increasingly attempted to control news outlets with a variety of bureaucratic levers and intimidation tactics. The president has filed lawsuits and used government tools like subpoenas to target newspapers, late-night talk show hosts, corporate media conglomerates and journalists whose reporting he dislikes.</p>
+    <p>In the Oval Office on Friday, Mr. Trump said he announced a ban “because they’re fake news.” He added, “You get sick of it.”</p>
+    <p>“If they could straighten themselves out, I’d love it,” he added.</p>
+    <p>Asked if his ban could survive a court challenge, Mr. Trump replied, “I don’t think that a court should allow fake news to be written day after day after day.”</p>
+    <p>Politico said in a statement that it would “vigorously defend our First Amendment rights,” and CNN called Mr. Trump’s ban “an illegal assault.”</p>
+    <p>“We have a right under the U.S. Constitution to do that reporting without hindrance or interference from the government,” said Emily Kuhn, a spokeswoman for CNN. A spokesman for MS NOW declined to comment.</p>
+    <p>In his post, Mr. Trump warned that he might add other organizations to his prospective ban, writing, “Other Fake News Media Outlets to follow.”</p>
+    <p>Mr. Trump expanded on those feelings at his Oval Office appearance, echoing the usual grievances that he unspools at rallies, news conferences and in interviews. “They purposely write negative news,” the president said. “And they do that because they want to try and diminish the Republicans and a Republican administration.”</p>
+    <p>Any prospective ban on journalists from specific news outlets would almost certainly prompt a legal challenge.</p>
+  </div>
+
+  <!-- 고정 일러스트 : 프레스 패스 스캔 (ACCESS → DENIED). 화면 가운데에 고정된 채 스크롤로 재생, 위로 올리면 역재생. 끝나면 고정 풀림 (script.js). 높이 = 스크롤 길이 -->
+  <section class="pin-vid" style="height:320vh" aria-label="Illustration: a White House press pass is scanned and its status flips from access to denied">
+    <div class="pin-vid-stage">
+      <video src="images/press-pass.mp4" muted="" playsinline="" preload="auto"></video>
+    </div>
+  </section>
+
+  <div class="article-body">
+    <p>During Mr. Trump’s first term, he revoked a White House pass for Jim Acosta, the former CNN journalist. CNN succeeded in restoring Mr. Acosta’s press credentials in court.</p>
+    <p>This term, Mr. Trump has attempted to bar Associated Press journalists from parts of the White House, including the Oval Office and Air Force One. The A.P. has sued to restore its access, but that case remains in litigation; in the meantime, A.P. photographers have <span class="link">had continued access</span> to the Oval Office. Its print journalists have had more limited access.</p>
+    <p>The Trump administration has also taken command of the daily White House press pool, a small, rotating group of reporters who relay the president’s daily activities to the public. Previously, the correspondents’ association chose which outlets participated.</p>
+    <p>In the Oval Office on Friday, Kelly O’Donnell, a White House correspondent at NBC News, said to Mr. Trump that every president takes an oath to uphold the Constitution, which includes the First Amendment, before asking how he justified this ban.</p>
+    <p>“I do, too,” Mr. Trump said of upholding the Constitution. “Much more so than you.” He then said he was banning the outlets “because they’re fake news.”</p>
+    <p>Jameel Jaffer, the executive director of the Knight First Amendment Institute at Columbia University, said that the ban floated by Mr. Trump on Friday is clearly unconstitutional because it would punish news organizations for the content of their reporting.</p>
+    <p>“If President Trump means to expel these news organizations from the White House press pool, his action is doubly unconstitutional because the press pool is a ‘public forum’ under the First Amendment, which means the president can’t exclude journalists from it on the basis of their viewpoints,” Mr. Jaffer said.</p>
+    <p>Tim Richardson, the journalism and disinformation director at PEN America, put it bluntly: “Someone needs to explain to President Trump how the First Amendment works.”</p>
+    <p class="contrib">Zolan Kanno-Youngs contributed reporting from Washington.</p>
+  </div>
+
+  <footer class="end">
+    <p><strong>Michael M. Grynbaum</strong> writes about the intersection of media, politics and culture. He has been a media correspondent at The Times since 2016.</p>
+    <p><strong>Benjamin Mullin</strong> reports for The Times on the major companies behind news and entertainment.</p>
+    <p class="study">A visual redesign study of a New York Times article. Original text © The New York Times.</p>
+  </footer>
+
+</article>
+
+
+<script data-own="">
+// 저장용 원본 스냅샷 (다른 코드가 화면을 바꾸기 전에)
+window.__SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+// 읽기 진행 바
+{
+  const bar = document.getElementById('progress');
+  const update = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+}
+
+// 스크롤 스크럽 영상 — 페이지의 모든 .scrub 섹션에 적용
+// 섹션을 지나가는 비율(0→1)을 영상 시간(0→끝)에 연결
+{
+  const EASE = 0.15; // 0~1, 작을수록 더 부드럽게(느리게) 따라감
+
+  // ---- 손그림 주석 : 문구에 밑줄 두 번(data-annot="underline") 또는 동그라미(data-annot="circle") → 화살표가 일러스트로 ----
+  function makeAnnot(fig) {
+    const target = fig && fig.dataset.for && document.getElementById(fig.dataset.for);
+    if (!target) return null;
+    const mode = fig.dataset.annot || 'underline';
+    const color = fig.classList.contains('left') ? 'green' : fig.classList.contains('blue') ? 'blue' : '';
+    const body = target.closest('.article-body');
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'annot');
+    const marks = mode === 'circle' ? [document.createElementNS(NS, 'path')] : [document.createElementNS(NS, 'path'), document.createElementNS(NS, 'path')];
+    const line = document.createElementNS(NS, 'path'), head = document.createElementNS(NS, 'path');
+    const paths = [...marks, line, head];
+    if (color) paths.forEach(p => p.classList.add(color));
+    svg.append(...paths); body.append(svg);
+    // 각 선이 그려지는 구간 (t 0→1)
+    const spans = mode === 'circle' ? [[0, 0.6], [0.62, 0.92], [0.92, 1]] : [[0, 0.28], [0.28, 0.52], [0.55, 0.9], [0.9, 1]];
+    let L = paths.map(() => 1), last = -1;
+
+    const wavy = (xa, ya, xb, yb, amp, ph) => {
+      let d = '';
+      for (let i = 0; i <= 40; i++) {
+        const k = i / 40, x = xa + (xb - xa) * k, y = ya + (yb - ya) * k + amp * Math.sin(k * 7 + ph) + amp * 0.5 * Math.sin(k * 17 + ph * 2);
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+      }
+      return d;
+    };
+
+    const build = () => {
+      const b = body.getBoundingClientRect();
+      const rs = [...target.getClientRects()];
+      const x0 = Math.min(...rs.map(r => r.left)) - b.left, x1 = Math.max(...rs.map(r => r.right)) - b.left;
+      const y0 = Math.min(...rs.map(r => r.top)) - b.top, y1 = Math.max(...rs.map(r => r.bottom)) - b.top;
+      let S;
+
+      if (mode === 'circle') {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2 + 9;
+        const rx = Math.min((x1 - x0) / 2 + 16, cx + b.left - 8);
+        const turns = 2.6, N = 220, a0 = -2.5, rot = -0.04;
+        let d = '';
+        for (let i = 0; i <= N; i++) {
+          const k = i / N, a = a0 + k * turns * Math.PI * 2;
+          const wob = 1 + 0.05 * Math.sin(a * 1.7 + 1.3) + 0.03 * Math.sin(a * 3.1 + 4.2);
+          const x = rx * (1 + 0.07 * k) * wob * Math.cos(a), y = ry * (1 - 0.06 * k) * wob * Math.sin(a);
+          const xr = x * Math.cos(rot) - y * Math.sin(rot), yr = x * Math.sin(rot) + y * Math.cos(rot);
+          d += (i ? 'L' : 'M') + (cx + xr + 4 * Math.sin(k * 5)).toFixed(1) + ' ' + (cy + yr + 2 * Math.cos(k * 4)).toFixed(1);
+        }
+        marks[0].setAttribute('d', d);
+        S = [cx + rx * 0.3, cy + ry * 1.05];
+      } else {
+        marks[0].setAttribute('d', wavy(x0 - 3, y1 + 1, x1 + 6, y1 - 1, 0.9, 0.4));
+        marks[1].setAttribute('d', wavy(x0 + 2, y1 + 5, x1 + 2, y1 + 4, 1.1, 2.1));
+        S = [x1 + 8, y1 + 4];
+      }
+
+      // 화살표 : 일러스트가 옆이면 옆으로, 아래면 아래로. 끝점은 얼굴과 안 겹치는 왼쪽 위 머리 옆
+      const f = fig.getBoundingClientRect();
+      const fx0 = f.left - b.left, fy0 = f.top - b.top, fw = f.width, fh = f.height;
+      const below = fy0 > y1 && fx0 < x1;
+      const leftSide = !below && fx0 + fw < x0;   // 일러스트가 왼쪽 여백
+      let C1, C2, E;
+      if (leftSide) {
+        if (mode === 'circle') S = [x0 - 10, (y0 + y1) / 2 + 6];
+        E = [fx0 + fw * 0.74, fy0 + fh * 0.3];
+        C1 = [S[0] - 70, S[1] + 10];
+        C2 = [E[0] + 70, E[1] - 40];
+      } else if (!below) {
+        E = color === 'blue' ? [fx0 + fw * 0.22, fy0 + fh * 0.4] : [fx0 + fw * 0.17, fy0 + fh * 0.3];
+        C1 = color === 'blue' ? [S[0] + 30, S[1] + 60] : [S[0] + 70, S[1] + 6];   // 파랑은 문장 아래로 빠졌다가 오른쪽으로
+        C2 = color === 'blue' ? [E[0] - 90, E[1] + 40] : [E[0] - 70, E[1] - 40];
+      } else {
+        E = mode === 'circle' ? [fx0 + fw * 0.12, fy0 + fh * 0.12] : color === 'blue' ? [fx0 + fw * 0.17, fy0 + fh * 0.12] : [fx0 + fw * 0.23, fy0 + fh * 0.17];
+        C1 = [S[0] + 20, S[1] + 70];
+        C2 = [E[0] - 50, E[1] - 60];
+      }
+      line.setAttribute('d', `M${S} C${C1} ${C2} ${E}`);
+      const ang = Math.atan2(E[1] - C2[1], E[0] - C2[0]), hl = 13, spread = 0.5;
+      const h1 = [E[0] - hl * Math.cos(ang - spread), E[1] - hl * Math.sin(ang - spread)];
+      const h2 = [E[0] - hl * Math.cos(ang + spread), E[1] - hl * Math.sin(ang + spread)];
+      head.setAttribute('d', `M${h1} L${E} L${h2}`);
+
+      // 선 두께 = 일러스트 영상의 선 두께 (원본 720px 기준 2px → 화면에 그려지는 크기만큼)
+      const sw = Math.max(0.8, (fw / 720) * 2);
+      for (const p of paths) p.style.strokeWidth = sw;
+      L = paths.map(p => p.getTotalLength());
+      paths.forEach((p, i) => { p.style.strokeDasharray = L[i] + ' ' + L[i]; });
+      last = -1;
+    };
+
+    const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+    const draw = t => {
+      t = Math.min(1, Math.max(0, t));
+      if (Math.abs(t - last) < 0.0005) return; last = t;
+      paths.forEach((p, i) => { p.style.strokeDashoffset = L[i] * (1 - seg(t, ...spans[i])); });
+    };
+    build();
+    return { build, draw };
+  }
+
+  // 섹션마다 단계(step) : 일러스트(영상) 하나당 한 단계. 고정 블록에 일러스트가 여럿이면 차례대로 (주석 → 영상) 진행
+  const scrubs = [...document.querySelectorAll('.scrub')].map(section => {
+    const hint = section.querySelector('.scrub-hint');
+    const logo = section.querySelector('.masthead');
+    const vStart = parseFloat(section.dataset.videoStart || 0); // 각 단계에서 이 지점부터 영상 재생 (그 전엔 주석 애니메이션)
+    const figs = [...section.querySelectorAll('figure[data-for]')];
+    const steps = (figs.length ? figs : [section]).map(el => {
+      const video = el.querySelector('video');
+      const st = { el, video, annot: el.tagName === 'FIGURE' ? makeAnnot(el) : null, target: 0, current: 0 };
+      // iOS 사파리는 한 번 재생해야 프레임 이동이 됨
+      video.addEventListener('loadedmetadata', () => {
+        video.play().then(() => video.pause()).catch(() => {});
+        onScroll();
+      });
+      return st;
+    });
+    steps.forEach(st => { st.g = parseInt(st.el.dataset && st.el.dataset.group || 0) || 0; });
+    const groups = figs.length ? Math.max(...steps.map(st => st.g)) + 1 : 1;
+    return { section, hint, logo, vStart, steps, groups, p: 0, ps: 0 };
+  });
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  // 단계 i 안에서의 진행도 0→1
+  const local = (s, p, i) => clamp01(p * s.groups - s.steps[i].g);  // 같은 data-group 일러스트는 동시에 진행
+
+  // 섹션 안에서 얼마나 스크롤했는지 0~1 (고정되는 순간 0, 풀리는 순간 1)
+  const progress = section => {
+    const stage = section.querySelector('.scrub-stage');
+    // 고정되지 않는 경우(좁은 화면) : 영상이 화면을 지나가는 동안 0→1
+    if (getComputedStyle(stage).position !== 'sticky') {
+      const v = section.querySelector('video').getBoundingClientRect();
+      return Math.min(1, Math.max(0, (innerHeight - v.top) / (innerHeight + v.height)));
+    }
+    const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+    const r = section.getBoundingClientRect();
+    const total = r.height - stage.offsetHeight;
+    return total > 0 ? Math.min(1, Math.max(0, (stickyTop - r.top) / total)) : 0;
+  };
+
+  function onScroll() {
+    for (const s of scrubs) {
+      const p = progress(s.section);
+      s.p = p;
+      s.steps.forEach((st, i) => {
+        const q = local(s, p, i);
+        const vp = s.vStart && st.annot ? clamp01((q - s.vStart) / (1 - s.vStart)) : q;
+        if (st.video.duration) st.target = vp * st.video.duration;
+      });
+      if (s.hint) s.hint.classList.toggle('gone', p > 0.02);
+      if (s.logo) s.logo.classList.toggle('gone', p >= 0.97); // 영상 끝나기 직전 로고 사라짐
+    }
+  }
+
+  const tick = () => {
+    for (const s of scrubs) {
+      s.ps += (s.p - s.ps) * EASE;
+      s.steps.forEach((st, i) => {
+        const q = local(s, s.ps, i);
+        if (st.annot) st.annot.draw(q / (s.vStart || 1));
+        if (!st.video.duration) return;
+        st.current += (st.target - st.current) * EASE;
+        if (Math.abs(st.video.currentTime - st.current) > 0.01) st.video.currentTime = st.current;
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+
+  // 좁은 화면 : 고정 블록(.pin)이 화면보다 길면, 옆 영상이 화면 세로 가운데에 오는 지점에서 고정되도록 top 계산
+  const narrow = matchMedia('(max-width: 1239px)');
+  const placePins = () => {
+    for (const section of document.querySelectorAll('.scrub.pin')) {
+      const stage = section.querySelector('.scrub-stage');
+      const fig = section.querySelector('figure');
+      // 여백에 떠 있는 일러스트가 블록 밖으로 넘쳐 잘리지 않도록, 블록 높이를 일러스트 끝까지 늘림
+      const pb = stage.querySelector('.article-body');
+      const allFigs = [...section.querySelectorAll('figure')];
+      // 모바일 : 일러스트가 여럿이면 문단 밑 같은 줄에 나란히 (왼쪽 첫 번째, 오른쪽 두 번째)
+      allFigs.forEach(f => { f.style.position = f.style.top = f.style.left = f.style.width = f.style.margin = f.style.maxWidth = ''; });
+      // 데스크톱 : 같은 쪽 여백의 일러스트끼리 겹치면 아래로 밀기
+      if (!narrow.matches) {
+        const sides = { l: [], r: [] };
+        allFigs.forEach(f => { if (getComputedStyle(f).position === 'absolute') sides[f.classList.contains('left') ? 'l' : 'r'].push(f); });
+        for (const list of Object.values(sides)) {
+          let bottom = -Infinity;
+          for (const f of list) { if (f.offsetTop < bottom + 20) f.style.top = (bottom + 20) + 'px'; bottom = f.offsetTop + f.offsetHeight; }
+        }
+      }
+      if (narrow.matches && allFigs.length > 1) {
+        const n = allFigs.length, gap = 4, w = (100 - gap * (n - 1)) / n;
+        const f0 = allFigs[0];
+        Object.assign(f0.style, { width: w + '%', maxWidth: 'none', margin: '12px 0 32px' });
+        allFigs.slice(1).forEach((f, i) => Object.assign(f.style, { position: 'absolute', top: f0.offsetTop + 'px', left: (w + gap) * (i + 1) + '%', width: w + '%', maxWidth: 'none', margin: '0' }));
+      }
+      if (pb) {
+        pb.style.minHeight = '';
+        const abs = allFigs.filter(f => getComputedStyle(f).position === 'absolute');
+        if (abs.length) pb.style.minHeight = Math.max(...abs.map(f => f.offsetTop + f.offsetHeight + 24)) + 'px';
+      }
+      if (!narrow.matches || !fig) { stage.style.removeProperty('--pin-top'); continue; }
+      // 주석 대상 문구가 있으면 문구~일러스트 전체가 화면 가운데 오도록, 없으면 일러스트만 가운데
+      const st = stage.getBoundingClientRect().top, fr = fig.getBoundingClientRect();
+      const mk = fig.dataset.for ? document.getElementById(fig.dataset.for) : null;
+      let top = mk ? Math.min(mk.getBoundingClientRect().top, fr.top) : fr.top;
+      // 블록 전체가 화면에 들어가면 블록 맨 위부터 보이게
+      const first = stage.querySelector('.article-body > *').getBoundingClientRect().top;
+      if (fr.bottom - first + 80 <= innerHeight) top = first;
+      const h = fr.bottom - top;
+      stage.style.setProperty('--pin-top', Math.round(Math.max(64, (innerHeight - h) / 2) - (top - st)) + 'px');
+    }
+    for (const s of scrubs) for (const st of s.steps) if (st.annot) st.annot.build();
+    onScroll();
+  };
+
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', placePins);
+  addEventListener('load', placePins);
+  if (document.fonts) document.fonts.ready.then(placePins);
+  placePins();
+  requestAnimationFrame(tick);
+}
+
+// 고정 스크롤 영상 : 섹션이 화면에 고정된 동안 0→끝 재생, 위로 올리면 역재생. 마지막 15%는 마지막 프레임에서 잠깐 멈춤
+{
+  const EASE = 0.15, PLAY = 0.85;
+  const items = [...document.querySelectorAll('.pin-vid')].map(sec => {
+    const v = sec.querySelector('video'), stage = sec.querySelector('.pin-vid-stage');
+    const st = { sec, v, stage, target: 0, cur: 0 };
+    v.addEventListener('loadedmetadata', () => { v.play().then(() => v.pause()).catch(() => {}); calc(); });  // iOS : 한 번 재생해야 프레임 이동됨
+    return st;
+  });
+  const calc = () => {
+    for (const st of items) {
+      if (!st.v.duration) continue;
+      const r = st.sec.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(st.stage).top) || 0;
+      const total = r.height - st.stage.offsetHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, (top - r.top) / total)) : 0;
+      st.target = Math.min(1, p / PLAY) * (st.v.duration - 0.04);
+    }
+  };
+  const tick = () => {
+    for (const st of items) {
+      if (!st.v.duration) continue;
+      st.cur += (st.target - st.cur) * EASE;
+      if (Math.abs(st.v.currentTime - st.cur) > 0.01) st.v.currentTime = st.cur;
+    }
+    requestAnimationFrame(tick);
+  };
+  if (items.length) {
+    addEventListener('scroll', calc, { passive: true });
+    addEventListener('resize', calc);
+    calc(); requestAnimationFrame(tick);
+  }
+}
+
+// 스크롤 스트립 영상 (PRESS → PURGE) : 화면을 지나가는 동안 0→끝, 위로 올리면 역재생 (고정 없이)
+{
+  const EASE = 0.18;
+  const items = [...document.querySelectorAll('.scroll-strip video')].map(v => {
+    const st = { v, target: 0, cur: 0 };
+    v.addEventListener('loadedmetadata', () => { v.play().then(() => v.pause()).catch(() => {}); calc(); });  // iOS : 한 번 재생해야 프레임 이동됨
+    return st;
+  });
+  // 영상 위쪽이 화면 85% 지점에 들어올 때 시작 → 영상 가운데가 화면 40% 지점에 오면 PURGE
+  const calc = () => {
+    for (const st of items) {
+      if (!st.v.duration) continue;
+      const r = st.v.getBoundingClientRect(), vh = innerHeight;
+      const start = vh * 0.85, end = vh * 0.4 - r.height / 2;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end)));
+      st.target = p * (st.v.duration - 0.04);
+    }
+  };
+  const tick = () => {
+    for (const st of items) {
+      if (!st.v.duration) continue;
+      st.cur += (st.target - st.cur) * EASE;
+      if (Math.abs(st.v.currentTime - st.cur) > 0.01) st.v.currentTime = st.cur;
+    }
+    requestAnimationFrame(tick);
+  };
+  if (items.length) {
+    addEventListener('scroll', calc, { passive: true });
+    addEventListener('resize', calc);
+    calc(); requestAnimationFrame(tick);
+  }
+}
+
+// 텍스트 hover : FACT → FAKE 글자 뒤섞기 — 마우스 근처 글자가 다른 글자로 빠르게 돌다가, 떠나면 하나씩 원래 글자로 돌아옴
+{
+  const SEL = '.article-body p, .article-header p, .headline, .mobile-dek p, figcaption, .dateline, .topbar-in > *, .end p';
+  const RX = 64, RY = 22;          // 뒤섞이는 범위(가로, 세로 px)
+  const TICK = 55;                 // 글자가 바뀌는 간격(ms)
+  const SETTLE = [120, 520];       // 마우스가 떠난 뒤 원래 글자로 돌아오기까지 (글자마다 이 사이 랜덤)
+  const UP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', LO = 'abcdefghijklmnopqrstuvwxyz', DG = '0123456789';
+  const wrapped = new Map();       // 요소 → 글자 span 목록
+  const live = new Set();          // 지금 뒤섞이는 글자
+
+  // 글자를 <span class="ch">로 감싸기 (처음 마우스가 올라갈 때 한 번). 공백·문장부호는 그대로
+  const wrap = el => {
+    if (wrapped.has(el)) return wrapped.get(el);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    const chars = [];
+    for (const n of nodes) {
+      const f = document.createDocumentFragment();
+      for (const ch of n.textContent) {
+        if (!/[A-Za-z0-9]/.test(ch)) { f.append(ch); continue; }
+        const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch;
+        s._pool = /[A-Z]/.test(ch) ? UP : /[a-z]/.test(ch) ? LO : DG;
+        f.append(s); chars.push(s);
+      }
+      n.replaceWith(f);
+    }
+    wrapped.set(el, chars);
+    return chars;
+  };
+  window.__unglow = () => {
+    for (const s of live) s.classList.remove('s');
+    live.clear();
+    for (const [el, chars] of wrapped) { chars.forEach(c => c.replaceWith(c.textContent)); el.normalize(); }
+    wrapped.clear(); active = null;
+  };
+
+  let mx = -1e4, my = -1e4, raf = 0, active = null;
+  const hit = r => {
+    const nx = Math.max(r.left, Math.min(mx, r.right)), ny = Math.max(r.top, Math.min(my, r.bottom));
+    const dx = (nx - mx) / RX, dy = (ny - my) / RY;
+    return dx * dx + dy * dy <= 1;
+  };
+  const rndChar = s => { let c; do c = s._pool[(Math.random() * s._pool.length) | 0]; while (c === s.textContent && s._pool.length > 1); return c; };
+
+  const update = now => {
+    raf = 0;
+    if (active && wrapped.has(active)) {
+      for (const s of wrapped.get(active)) {
+        if (hit(s.getBoundingClientRect())) {
+          s._until = now + SETTLE[0] + Math.random() * (SETTLE[1] - SETTLE[0]);
+          if (!live.has(s)) { live.add(s); s._next = 0; s.classList.add('s'); }
+        }
+      }
+    }
+    for (const s of live) {
+      if (now >= s._until) { s.classList.remove('s'); live.delete(s); continue; }
+      if (now >= s._next) {                       // 다음 글자로 (뒤집히는 애니메이션 다시 시작)
+        s.dataset.s = rndChar(s);
+        s.classList.remove('f'); void s.offsetWidth; s.classList.add('f');
+        s._next = now + TICK * (0.7 + Math.random() * 0.6);
+      }
+    }
+    if (live.size) raf = requestAnimationFrame(update);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(update); };
+
+  if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      if (document.body.classList.contains('editing')) { active = null; return kick(); }
+      const t = e.target.closest && e.target.closest(SEL);
+      if (t) { wrap(t); active = t; } else active = null;
+      kick();
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { active = null; kick(); });
+  }
+}
+
+// (이전 효과 : 검정펜 검열 — 꺼짐)
+if (false) {
+  const SEL = '.article-body p, .article-header p, .headline, .mobile-dek p, figcaption, .dateline, .topbar-in > *, .end p';
+  const RX = 70, RY = 22;      // 검열 범위(가로, 세로 px) — 이 타원에 걸친 단어 전체가 칠해짐
+  const HOLD = 500;            // 마우스가 떠난 뒤 막대가 남아 있는 시간(ms)
+  const wrapped = new Map();   // 요소 → { chars, words }
+
+  // 글자(공백 포함)를 <span class="ch">로 감싸고 단어 단위로 묶기 (처음 마우스가 올라갈 때 한 번)
+  const wrap = el => {
+    if (wrapped.has(el)) return wrapped.get(el);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    const chars = [], words = []; let cur = null;
+    for (const n of nodes) {
+      const f = document.createDocumentFragment();
+      for (const c of n.textContent) {
+        const s = document.createElement('span'); s.className = 'ch'; s.textContent = c;
+        if (/\s/.test(c)) { s._sp = true; s._prev = cur; cur = null; }
+        else { if (!cur) { cur = { chars: [], on: 0, last: 0 }; words.push(cur); } cur.chars.push(s); s._w = cur; }
+        f.append(s); chars.push(s);
+      }
+      n.replaceWith(f);
+    }
+    // 공백은 앞뒤 단어가 둘 다 칠해졌을 때만 칠함 (막대가 이어지게)
+    for (let i = 0; i < chars.length; i++) if (chars[i]._sp) { let j = i + 1; while (j < chars.length && chars[j]._sp) j++; chars[i]._next = chars[j] && chars[j]._w; }
+    const rec = { chars, words, spaces: chars.filter(c => c._sp) };
+    wrapped.set(el, rec);
+    return rec;
+  };
+  // 편집 모드에 들어가면 span을 모두 풀어서 원래 텍스트로
+  window.__unglow = () => {
+    for (const [el, r] of wrapped) { r.chars.forEach(c => c.replaceWith(c.textContent)); el.normalize(); }
+    wrapped.clear(); active = null;
+  };
+
+  // 손으로 칠한 느낌 : 단어마다 막대 위·아래 선이 살짝 기울고, 글자마다 아주 조금씩 들쭉날쭉 (칠할 때마다 새로)
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const setBar = (c, t, h) => { c.style.setProperty('--t', t.toFixed(3) + 'em'); c.style.setProperty('--h', h.toFixed(3) + 'em'); c._t = t; c._h = h; };
+  const scribble = chars => {
+    const n = chars.length, t0 = rnd(.03, .13), t1 = t0 + rnd(-.06, .06), h0 = rnd(1.1, 1.24), h1 = h0 + rnd(-.06, .06);
+    chars.forEach((c, i) => {
+      const k = n > 1 ? i / (n - 1) : 0;
+      setBar(c, t0 + (t1 - t0) * k + rnd(-.014, .014), h0 + (h1 - h0) * k + rnd(-.02, .02));
+    });
+  };
+  // 단어 사이 공백 : 앞 단어 끝과 뒤 단어 시작을 이어줌
+  const bridge = sp => {
+    const a = sp._prev.chars[sp._prev.chars.length - 1], b = sp._next.chars[0];
+    setBar(sp, ((a._t || .08) + (b._t || .08)) / 2 + rnd(-.012, .012), ((a._h || 1.17) + (b._h || 1.17)) / 2 + rnd(-.02, .02));
+  };
+
+  let mx = -1e4, my = -1e4, raf = 0, active = null;
+  const hit = r => {   // 글자 상자가 커서 타원에 걸리는지
+    const nx = Math.max(r.left, Math.min(mx, r.right)), ny = Math.max(r.top, Math.min(my, r.bottom));
+    const dx = (nx - mx) / RX, dy = (ny - my) / RY;
+    return dx * dx + dy * dy <= 1;
+  };
+
+  const update = () => {
+    raf = 0;
+    const now = performance.now();
+    let busy = false;
+    if (active && wrapped.has(active)) {
+      for (const w of wrapped.get(active).words) if (w.chars.some(c => hit(c.getBoundingClientRect()))) w.last = now;
+    }
+    for (const [, r] of wrapped) {
+      let any = false;
+      for (const w of r.words) {
+        const on = w.last && now - w.last <= HOLD;
+        if (on !== !!w.on) { w.on = on; if (on) scribble(w.chars); w.chars.forEach(c => c.classList.toggle('x', on)); }
+        if (on) any = true;
+      }
+      if (any) {
+        busy = true;
+        for (const sp of r.spaces) {
+          const on = !!(sp._prev && sp._prev.on && sp._next && sp._next.on);
+          if (on && !sp.classList.contains('x')) bridge(sp);
+          sp.classList.toggle('x', on);
+        }
+      }
+      else for (const sp of r.spaces) sp.classList.remove('x');
+    }
+    if (busy) raf = requestAnimationFrame(update);   // 0.5초 뒤 지우려고 계속 확인
+  };
+
+  if (matchMedia('(hover: hover)').matches) {
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      if (document.body.classList.contains('editing')) { active = null; if (!raf) raf = requestAnimationFrame(update); return; }
+      const t = e.target.closest && e.target.closest(SEL);
+      if (t) { wrap(t); active = t; } else active = null;
+      if (!raf) raf = requestAnimationFrame(update);
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { active = null; if (!raf) raf = requestAnimationFrame(update); });
+  }
+}
+
+// 칩 이동 경로 : Nvidia → Inspur → Megaspeed → Alibaba (+ 중국 밀수 의심 경로, 젠슨–앨리스 관계선)
+// 글자는 index.html의 <script id="route-data"> JSON에서 읽음 (편집 모드에서 클릭해서 수정 가능)
+{
+  const sec = document.querySelector('.route');
+  const dataEl = document.getElementById('route-data');
+  if (sec && dataEl) {
+    const D = JSON.parse(dataEl.textContent);
+    const stage = sec.querySelector('.route-stage');
+    const svg = sec.querySelector('.route-svg');
+    const stepEl = sec.querySelector('.route-step');
+    const NS = 'http://www.w3.org/2000/svg';
+    const GREEN = '#5f9c00', CHIP = '#8fd31c', RED = '#f01a23', INK = '#121212', BG = '#fff', EASE = 0.15;
+    const COL = { green: GREEN, red: RED, white: INK };
+    const mk = (tag, attrs = {}, parent = svg) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.append(e);
+      return e;
+    };
+    // 편집 가능한 SVG 글자 : data-k = JSON 안의 경로 (예: nodes.2.sub.0)
+    const txt = (attrs, parent, key, value) => { const t = mk('text', attrs, parent); t.textContent = value; t.dataset.k = key; return t; };
+    const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+    // 타임라인 (섹션 진행도 기준)
+    const T = { a: [.05, .2], b: [.25, .4], cnt: [.42, .56], c: [.58, .7], d: [.73, .84], arc: [.87, .97] };
+    const SHOW = [0, .19, .39, .68, .83];   // 각 노드 라벨이 나타나는 시점
+
+    let R = null, p = 0, ps = -1, stepIdx = -1;
+
+    // 화면 크기에 맞춰 SVG 전체를 다시 만듦 (가로 화면 = 가로 배치, 세로 화면 = 세로 배치)
+    const build = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.replaceChildren();
+      const port = h > w;
+      const u = port ? Math.min(w / 390, h / 760) : Math.min(w / 1440, h / 820);
+      const px = v => Math.max(v * 0.75, Math.min(v * 1.25, v * u));
+      const nmS = px(port ? 22 : 30), sbS = px(port ? 12 : 14), ctS = px(port ? 30 : 46);
+      svg.style.setProperty('--nm', nmS + 'px');
+      svg.style.setProperty('--sb', sbS + 'px');
+      svg.style.setProperty('--ct', ctS + 'px');
+
+      // 배경 : 회로 기판 점 격자
+      const defs = mk('defs');
+      const pat = mk('pattern', { id: 'rt-grid', width: 24, height: 24, patternUnits: 'userSpaceOnUse' }, defs);
+      mk('circle', { cx: 12, cy: 12, r: 1, fill: 'rgba(0,0,0,.13)' }, pat);
+      mk('rect', { width: w, height: h, fill: 'url(#rt-grid)' });
+      const grad = mk('linearGradient', { id: 'rt-rel', gradientUnits: 'userSpaceOnUse' }, defs);
+      mk('stop', { offset: 0, 'stop-color': GREEN }, grad);
+      mk('stop', { offset: 1, 'stop-color': RED }, grad);
+
+      // 노드 위치와 트레이스 경로
+      let P, dPts, arcA, arcB, arcC1, arcC2;
+      if (!port) {
+        const y = h * .56, xs = [.13, .38, .63, .87].map(k => k * w);
+        P = xs.map(x => [x, y]);
+        const split = [xs[2] + w * .1, y], Y4 = h * .8;
+        P.push([split[0] + (Y4 - y), Y4]);
+        dPts = [P[2], split, P[4]];
+        arcA = [xs[0], y - nmS - 44]; arcB = [xs[2], y - nmS - 44];
+        const top = y - h * .3;
+        arcC1 = [arcA[0] + w * .06, top]; arcC2 = [arcB[0] - w * .06, top];
+      } else {
+        const x0 = w * .2, ys = [.2, .33, .46, .61].map(k => k * h);
+        P = ys.map(yy => [x0, yy]);
+        P.push([x0, h * .73]);
+        const L = x0 - 16;
+        dPts = [P[2], [L, P[2][1] + 16], [L, P[4][1] - 16], P[4]];
+        arcA = [w - 46, ys[0] - 4]; arcB = [w - 46, ys[2] - 4];
+        arcC1 = [w - 6, arcA[1] + 30]; arcC2 = [w - 6, arcB[1] - 30];
+      }
+      grad.setAttribute('x1', arcA[0]); grad.setAttribute('y1', arcA[1]);
+      grad.setAttribute('x2', arcB[0]); grad.setAttribute('y2', arcB[1]);
+      const poly = pts => 'M' + pts.map(q => q.map(v => v.toFixed(1)).join(' ')).join(' L');
+
+      // 트레이스 : a, b = 칩(실선) / c = 연산력(흐르는 펄스) / d = 밀수 의심(점선)
+      const sw = port ? 2 : 2.5;
+      const trace = (d, color, opa = 1) => mk('path', { d, fill: 'none', stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: opa });
+      const a = trace(poly([P[0], P[1]]), INK);
+      const b = trace(poly([P[1], P[2]]), INK);
+      const c = trace(poly([P[2], P[3]]), RED, .35);
+      const cp = trace(poly([P[2], P[3]]), RED);
+      cp.setAttribute('stroke-width', sw + 1.5); cp.setAttribute('stroke-dasharray', '2 14');
+      const cmask = mk('mask', { id: 'rt-cmask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h }, defs);
+      const cm = mk('path', { d: poly([P[2], P[3]]), fill: 'none', stroke: '#fff', 'stroke-width': sw + 8, 'stroke-linecap': 'round' }, cmask);
+      cp.setAttribute('mask', 'url(#rt-cmask)');
+      const mask = mk('mask', { id: 'rt-dmask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: w, height: h }, defs);
+      const dm = mk('path', { d: poly(dPts), fill: 'none', stroke: '#fff', 'stroke-width': sw + 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mask);
+      const d = trace(poly(dPts), RED);
+      d.setAttribute('stroke-dasharray', '6 7'); d.setAttribute('mask', 'url(#rt-dmask)');
+
+      // 젠슨–앨리스 관계선 : 주석과 같은 손그림 느낌 (살짝 흔들리는 곡선)
+      let ad = '';
+      for (let i = 0; i <= 60; i++) {
+        const k = i / 60, m = 1 - k;
+        const x = m*m*m*arcA[0] + 3*m*m*k*arcC1[0] + 3*m*k*k*arcC2[0] + k*k*k*arcB[0];
+        const yv = m*m*m*arcA[1] + 3*m*m*k*arcC1[1] + 3*m*k*k*arcC2[1] + k*k*k*arcB[1];
+        const wob = 1.4 * Math.sin(k * 9 + .7) + .8 * Math.sin(k * 23);
+        ad += (i ? 'L' : 'M') + (x + (port ? wob : 0)).toFixed(1) + ' ' + (yv + (port ? 0 : wob)).toFixed(1);
+      }
+      const arc = mk('path', { d: ad, fill: 'none', stroke: 'url(#rt-rel)', 'stroke-width': sw, 'stroke-linecap': 'round' });
+      const arcDots = [arcA, arcB].map((q, i) => mk('circle', { cx: q[0], cy: q[1], r: 3, fill: i ? RED : GREEN, opacity: 0 }));
+
+      const draws = [a, b, c, dm, arc, cm].map(el => { const L = el.getTotalLength(); el.style.strokeDasharray = L + ' ' + L; el.style.strokeDashoffset = L; return { el, L }; });
+
+      // 노드 + 라벨
+      const nodes = D.nodes.map((n, i) => {
+        const [x, y] = P[i];
+        const color = COL[n.color] || INK;
+        const ring = mk('circle', { cx: x, cy: y, r: port ? 7 : 9, fill: BG, stroke: color, 'stroke-width': sw, opacity: i ? 0 : 1 });
+        if (n.dashed) ring.setAttribute('stroke-dasharray', '3 3');
+        const g = mk('g', { class: 'lbl' });
+        let tx, ty, anchor;
+        if (port) { tx = x + 20; ty = y + nmS * .35; anchor = 'start'; }
+        else if (i === 4) { tx = x; ty = y + nmS + 20; anchor = 'middle'; }
+        else { tx = x; ty = y - 26; anchor = 'middle'; }
+        const nm = txt({ x: tx, y: ty, class: 'nm', 'text-anchor': anchor }, g, `nodes.${i}.name`, n.name);
+        if (color !== INK) nm.style.fill = color;
+        const sy = port || i === 4 ? ty + sbS * 1.6 : y + 26 + sbS;
+        n.sub.forEach((s, j) => txt({ x: tx, y: sy + j * sbS * 1.35, class: 'sb', 'text-anchor': anchor }, g, `nodes.${i}.sub.${j}`, s));
+        if (n.tag) txt({ x: tx, y: sy + n.sub.length * sbS * 1.35 + sbS * .5, class: 'tg', 'text-anchor': anchor }, g, `nodes.${i}.tag`, n.tag);
+        let q = null;
+        if (n.dashed) { q = mk('text', { x, y: y + sbS * .38, class: 'sb', 'text-anchor': 'middle' }); q.textContent = '?'; q.style.fill = RED; q.style.opacity = 0; }
+        return { ring, g, q };
+      });
+
+      // 카운터 (Megaspeed 아래)
+      const cg = mk('g', { class: 'lbl' });
+      const [mx, my] = P[2];
+      const cx = port ? mx + 20 : mx, cyy = port ? my + sbS * 4.6 + ctS * .8 : my + 26 + sbS * 3.2 + ctS * .8, ca = port ? 'start' : 'middle';
+      const ct = txt({ x: cx, y: cyy, class: 'ct', 'text-anchor': ca }, cg, 'amount', '$0.0B');
+      txt({ x: cx, y: cyy + sbS * 1.5, class: 'sb', 'text-anchor': ca }, cg, 'counterSub', D.counterSub);
+
+      // 관계선 이름표
+      const rg = mk('g', { class: 'lbl' });
+      const people = [[arcA, 'jensen', GREEN], [arcB, 'alice', RED]];
+      if (!port) {
+        people.forEach(([q, k, col]) => { txt({ x: q[0], y: q[1] + sbS + 6, class: 'who', 'text-anchor': 'middle' }, rg, k, D[k]).style.fill = col; });
+        txt({ x: (arcA[0] + arcB[0]) / 2, y: arcA[1] * .25 + arcC1[1] * .75 - 12, class: 'rel', 'text-anchor': 'middle' }, rg, 'rel', D.rel);
+      } else {
+        people.forEach(([q, k, col]) => { txt({ x: q[0] - 8, y: q[1] - 8, class: 'who', 'text-anchor': 'end' }, rg, k, D[k]).style.fill = col; });
+        const my2 = (arcA[1] + arcB[1]) / 2;
+        txt({ x: w - 34, y: my2, class: 'rel', 'text-anchor': 'middle', 'dominant-baseline': 'central', transform: `rotate(90 ${w - 34} ${my2})` }, rg, 'rel', D.rel);
+      }
+
+      // 칩 (엔비디아 그린, 다리 달린 사각형)
+      const s = port ? 9 : 11;
+      const chip = mk('g', { class: 'chip' });
+      for (let k = -1; k <= 1; k++) for (const [dx, dy, ex, ey] of [[-s, k * s * .55, -s - 5, k * s * .55], [s, k * s * .55, s + 5, k * s * .55], [k * s * .55, -s, k * s * .55, -s - 5], [k * s * .55, s, k * s * .55, s + 5]])
+        mk('line', { x1: dx, y1: dy, x2: ex, y2: ey, stroke: GREEN, 'stroke-width': 1.5 }, chip);
+      mk('rect', { x: -s, y: -s, width: 2 * s, height: 2 * s, rx: 2, fill: CHIP }, chip);
+      mk('rect', { x: -s * .45, y: -s * .45, width: s * .9, height: s * .9, fill: 'none', stroke: '#000', 'stroke-width': 1.2 }, chip);
+
+      R = { draws, nodes, chip, a, b, cp, ct, cg, rg, arcDots };
+      if (ps >= 0) render(ps, true);
+    };
+
+    const render = (t, force) => {
+      if (!R) return;
+      const { draws, nodes, chip, a, b, ct, cg, rg, arcDots } = R;
+      const f = [seg(t, ...T.a), seg(t, ...T.b), seg(t, ...T.c), seg(t, ...T.d), seg(t, ...T.arc)];
+      f.push(f[2]);
+      draws.forEach((o, i) => { o.el.style.strokeDashoffset = o.L * (1 - f[i]); });
+      nodes.forEach((o, i) => {
+        const on = t >= SHOW[i];
+        o.g.classList.toggle('on', on);
+        o.ring.setAttribute('opacity', on ? 1 : 0);
+        if (o.q) o.q.style.opacity = on ? 1 : 0;
+      });
+      // 칩 위치 : a 경로 → b 경로 → Megaspeed에 머묾
+      const path = f[1] > 0 ? b : a, L = path.getTotalLength();
+      const pt = path.getPointAtLength(L * (f[1] > 0 ? f[1] : f[0]));
+      chip.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      // 카운터
+      const k = seg(t, ...T.cnt), ek = 1 - Math.pow(1 - k, 3);
+      cg.classList.toggle('on', t >= T.cnt[0] - .01);
+      ct.textContent = '$' + (Number(D.amount) * ek).toFixed(1) + 'B';
+      rg.classList.toggle('on', f[4] > .6);
+      arcDots.forEach((dot, i) => dot.setAttribute('opacity', (i ? f[4] > .98 : f[4] > 0) ? 1 : 0));
+      // 아래 설명 문장 (편집 중인 문장은 건드리지 않음)
+      let si = 0; D.steps.forEach(([at], i) => { if (t >= at) si = i; });
+      if ((si !== stepIdx || force) && document.activeElement !== stepEl) {
+        const changed = si !== stepIdx;
+        stepIdx = si;
+        clearTimeout(stepEl._t);
+        if (!changed) { stepEl.textContent = D.steps[si][1]; return; }
+        stepEl.classList.add('out');
+        stepEl._t = setTimeout(() => { stepEl.textContent = D.steps[si][1]; stepEl.classList.remove('out'); }, 250);
+      }
+    };
+
+    const progress = () => {
+      const r = sec.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(stage).top) || 0;
+      const total = r.height - stage.offsetHeight;
+      return total > 0 ? Math.min(1, Math.max(0, (top - r.top) / total)) : 0;
+    };
+
+    let dash = 0, lastNow = 0;
+    const tick = now => {
+      p = progress();
+      if (ps < 0) ps = p;
+      ps += (p - ps) * EASE;
+      render(ps);
+      // 연산력 펄스는 시간에 따라 계속 흐름
+      if (R && now - lastNow < 100) { dash -= (now - lastNow) * 0.03; R.cp.style.strokeDashoffset = dash; }
+      lastNow = now;
+      requestAnimationFrame(tick);
+    };
+
+    let rz = 0;
+    addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(build); });
+    if (document.fonts) document.fonts.ready.then(build);
+    build();
+    stepEl.textContent = D.steps[0][1]; stepIdx = 0;
+    requestAnimationFrame(tick);
+
+    // 편집 모드가 쓰는 연결점
+    window.__route = {
+      data: D, rebuild: build,
+      step: () => stepIdx,
+      get: k => k.split('.').reduce((o, x) => o == null ? o : o[x], D),
+      set: (k, v) => { const ks = k.split('.'), last = ks.pop(); const o = ks.reduce((o, x) => o[x], D); o[last] = v; build(); },
+      setStep: v => { D.steps[stepIdx][1] = v; },
+    };
+  }
+}
+
+// 편집 모드 : Edit → 글자 클릭해서 바로 수정 → Save (artifact로 새 버전 저장) / Download HTML
+if (document.querySelector('.edit-ui')) {   // 편집 버튼이 없으면 이 블록은 건너뜀
+  const SNAP = window.__SNAP; // 서버 원본을 못 읽을 때 대비
+  const SEL = '.kicker, .headline, .dek, .study-note, .byline, .dateline, .article-body p, figcaption, .route-head, .route-src, .end p';
+  const ui = document.querySelector('.edit-ui');
+  const $ = s => ui.querySelector(s);
+  const btnEdit = $('[data-act="edit"]'), btnSave = $('[data-act="save"]'), btnDl = $('[data-act="download"]'), btnRevert = $('[data-act="revert"]'), status = $('.edit-status');
+  const els = [...document.querySelectorAll(SEL)];
+  els.forEach((el, i) => { el.dataset.eid = i; });
+  const stepEl = document.querySelector('.route-step');
+  let editing = false, dirty = false, artifact = null, downloads = null, saving = false;
+
+  const say = msg => { status.textContent = msg; };
+  const refresh = () => {
+    btnEdit.textContent = editing ? 'Done' : 'Edit';
+    btnEdit.setAttribute('aria-pressed', editing);
+    btnSave.hidden = !(artifact && dirty);
+    btnRevert.hidden = !dirty;
+    btnDl.hidden = !downloads;
+    if (!saving) say(dirty ? 'Unsaved changes' : editing ? 'Click any text to edit' : '');
+  };
+  const markDirty = () => { if (!dirty) { dirty = true; refresh(); } };
+
+  const setEditing = on => {
+    editing = on;
+    if (on && window.__unglow) window.__unglow();
+    document.body.classList.toggle('editing', on);
+    for (const el of [...els, stepEl]) {
+      if (!el) continue;
+      if (on) { el.contentEditable = 'true'; el.spellcheck = true; } else el.removeAttribute('contenteditable');
+    }
+    if (!on) { closePop(); dispatchEvent(new Event('resize')); }   // 주석 위치 다시 계산
+    refresh();
+  };
+
+  // 줄바꿈 대신 편집 종료, 붙여넣기는 글자만
+  const onKey = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') e.target.blur(); };
+  const onPaste = e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t.replace(/\s*\n\s*/g, ' ')); };
+  for (const el of els) {
+    el.addEventListener('keydown', e => editing && onKey(e));
+    el.addEventListener('paste', e => editing && onPaste(e));
+    el.addEventListener('input', markDirty);
+    el.addEventListener('blur', () => editing && dispatchEvent(new Event('resize')));
+  }
+  // 편집 중에는 링크가 열리지 않게
+  document.addEventListener('click', e => { if (editing && e.target.closest('[data-eid] a')) e.preventDefault(); }, true);
+  if (stepEl) {
+    stepEl.addEventListener('keydown', e => editing && onKey(e));
+    stepEl.addEventListener('paste', e => editing && onPaste(e));
+    stepEl.addEventListener('input', () => { if (window.__route) { window.__route.setStep(stepEl.textContent); markDirty(); } });
+  }
+
+  // 칩 경로 그래픽의 SVG 글자 : 클릭하면 그 자리에 입력창
+  const pop = document.createElement('form'); pop.className = 'edit-pop'; pop.hidden = true;
+  const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('aria-label', 'Edit label');
+  pop.append(inp); document.body.append(pop);
+  let popKey = null;
+  const closePop = () => { pop.hidden = true; popKey = null; };
+  const commit = () => {
+    if (!popKey || !window.__route) return closePop();
+    const R = window.__route, old = R.get(popKey);
+    let v = inp.value.trim();
+    if (popKey === 'amount') { v = parseFloat(v.replace(/[^0-9.]/g, '')); if (!isFinite(v)) return closePop(); }
+    if (v !== old) { R.set(popKey, v); markDirty(); }
+    closePop();
+  };
+  pop.addEventListener('submit', e => { e.preventDefault(); commit(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+  inp.addEventListener('blur', commit);
+  document.addEventListener('click', e => {
+    if (!editing) return;
+    const t = e.target.closest && e.target.closest('.route-svg text[data-k]');
+    if (!t || !window.__route) return;
+    const r = t.getBoundingClientRect();
+    popKey = t.dataset.k;
+    inp.value = String(window.__route.get(popKey));
+    Object.assign(pop.style, { left: Math.max(8, Math.min(innerWidth - 288, r.left - 8)) + 'px', top: Math.max(56, r.top - 6) + 'px' });
+    pop.hidden = false; inp.focus(); inp.select();
+  });
+
+  // 저장할 HTML 만들기 : 원본 소스 + 바뀐 글자 (화면 DOM을 통째로 저장하지 않음)
+  const clean = el => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('.ch').forEach(s => s.replaceWith(s.textContent));
+    c.normalize();
+    return c.innerHTML.replace(/&nbsp;/g, ' ').trim();
+  };
+  const source = async () => {
+    try {
+      const r = await fetch(location.href, { cache: 'no-store' });
+      const t = await r.text();
+      if (/^\s*<!doctype html/i.test(t) && t.includes('id="route-data"')) return t;
+    } catch (e) {}
+    return SNAP;
+  };
+  const buildHTML = async () => {
+    const doc = new DOMParser().parseFromString(await source(), 'text/html');
+    doc.querySelectorAll('script:not([data-own])').forEach(s => s.remove());   // 호스트가 넣은 스크립트는 빼기
+    const targets = [...doc.querySelectorAll(SEL)];
+    if (targets.length !== els.length) throw new Error('structure changed');
+    targets.forEach((t, i) => { t.innerHTML = clean(els[i]); t.removeAttribute('contenteditable'); t.removeAttribute('data-eid'); });
+    const rd = doc.getElementById('route-data');
+    if (rd && window.__route) rd.textContent = '\n' + JSON.stringify(window.__route.data, null, 1).replace(/</g, '\\u003c') + '\n';
+    doc.body.classList.remove('editing');
+    return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+  };
+
+  btnEdit.addEventListener('click', () => setEditing(!editing));
+  btnRevert.addEventListener('click', () => location.reload());
+  btnSave.addEventListener('click', async () => {
+    if (!artifact || saving) return;
+    saving = true; btnSave.disabled = true; say('Saving…');
+    try {
+      await artifact.publish(await buildHTML());
+      dirty = false; say('Saved — reloading');
+    } catch (e) {
+      const code = e && (e.code || e.name || e.message) || '';
+      say(/conflict/i.test(code) ? 'Someone saved first — reloading' : /not_(granted|writer)/i.test(code) ? 'Read-only: you can’t save this page' : 'Save failed — try Download');
+    }
+    saving = false; btnSave.disabled = false;
+  });
+  btnDl.addEventListener('click', async () => {
+    if (!downloads) return;
+    try { await downloads.save({ filename: 'index.html', data: await buildHTML() }); } catch (e) { say('Download cancelled'); }
+  });
+
+  // 호스트 기능이 있으면 버튼을 켬 (없으면 편집만, 저장 버튼 숨김)
+  if (window.claude && window.claude.use) {
+    window.claude.use('artifact').then(a => { artifact = a; refresh(); }).catch(() => {});
+    window.claude.use('downloads').then(d => { downloads = d; refresh(); }).catch(() => {});
+  }
+  addEventListener('beforeunload', e => { if (dirty && !saving) { e.preventDefault(); e.returnValue = ''; } });
+  window.__edit = { buildHTML, setEditing };
+  refresh();
+}
+
+</script>
+
+
+</body></html>
